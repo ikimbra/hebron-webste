@@ -1,0 +1,65 @@
+---
+import { site, whatsappLink } from '../data/site';
+---
+
+<!-- Sticky call/WhatsApp bar for phones: the quickest way to reach Hebron. -->
+<div class="action-bar" aria-label="Quick contact">
+  <a class="action-bar__btn action-bar__btn--call" href={site.phoneHref}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></svg>
+    Call us
+  </a>
+  <a class="action-bar__btn action-bar__btn--wa" href={whatsappLink('Hello Hebron, I would like to discuss a project.')} target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 1.9 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.2 1.1z" fill="currentColor"/></svg>
+    WhatsApp
+  </a>
+</div>
+
+<style>
+  .action-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+    background: rgb(7 38 22 / 0.96);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 -8px 24px rgb(7 38 22 / 0.25);
+    transform: translateY(110%);
+    transition: transform 320ms var(--ease-out);
+  }
+  .action-bar:global(.is-visible) {
+    transform: translateY(0);
+  }
+  .action-bar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 48px;
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .action-bar__btn svg {
+    width: 20px;
+    height: 20px;
+  }
+  .action-bar__btn--call {
+    background: var(--signal);
+    color: var(--green-ink);
+  }
+  .action-bar__btn--wa {
+    background: #1f9d55;
+    color: #fff;
+  }
+  .action-bar__btn:active {
+    transform: scale(0.97);
+  }
+  @media (min-width: 900px) {
+    .action-bar {
+      display: none;
+    }
+  }
+</style>

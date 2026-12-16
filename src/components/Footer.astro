@@ -1,0 +1,130 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/hebron-logo.png';
+import { nav, site, whatsappLink } from '../data/site';
+---
+
+<footer class="footer">
+  <div class="stripe"></div>
+  <div class="wrap footer__grid">
+    <div class="footer__brand">
+      <div class="footer__plate">
+        <Image src={logo} alt="Hebron Investments Ltd" width={160} height={93} />
+      </div>
+      <p>Building and civil engineering contractors in Uganda since {site.founded}.</p>
+    </div>
+
+    <div>
+      <p class="label">Visit</p>
+      <address>
+        {site.address.lines.map((l) => <span>{l}</span>)}
+        <span>{site.address.postal}</span>
+      </address>
+      <a class="text-link" href={site.address.mapUrl} target="_blank" rel="noopener">Get directions</a>
+    </div>
+
+    <div>
+      <p class="label">Talk to us</p>
+      <ul class="footer__list">
+        <li><a href={site.phoneHref}>{site.phone}</a></li>
+        <li><a href={whatsappLink()} target="_blank" rel="noopener">WhatsApp</a></li>
+        {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+      </ul>
+    </div>
+
+    <div>
+      <p class="label">Site</p>
+      <ul class="footer__list">
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+
+  <div class="wrap footer__base">
+    <ul class="footer__regs">
+      {
+        site.registrations.map((r) => (
+          <li>
+            <span>{r.body}</span> {r.ref}
+          </li>
+        ))
+      }
+    </ul>
+    <p>© {new Date().getFullYear()} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--green-ink);
+    color: rgb(242 244 239 / 0.86);
+    font-size: 0.95rem;
+  }
+  .footer .label {
+    color: rgb(242 244 239 / 0.55);
+    margin-bottom: 0.9rem;
+  }
+  .footer__grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 4rem 3rem;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+  .footer__brand {
+    display: grid;
+    gap: 1.2rem;
+    align-content: start;
+    max-width: 30ch;
+  }
+  .footer__plate {
+    background: #fff;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    width: fit-content;
+  }
+  .footer__plate img {
+    width: 130px;
+  }
+  address {
+    font-style: normal;
+    display: grid;
+    margin-bottom: 0.9rem;
+  }
+  .footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+  .footer a {
+    text-decoration-color: rgb(242 244 239 / 0.35);
+    text-underline-offset: 0.2em;
+  }
+  .footer a:hover {
+    color: #fff;
+    text-decoration-color: var(--signal);
+  }
+  .footer__base {
+    border-top: 1px solid var(--line-dark);
+    padding-block: 1.5rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: rgb(242 244 239 / 0.6);
+  }
+  .footer__regs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+  }
+  .footer__regs span {
+    color: rgb(242 244 239 / 0.85);
+  }
+</style>

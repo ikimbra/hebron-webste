@@ -1,0 +1,279 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { photo } from '../data/photos';
+import { site } from '../data/site';
+
+const groups = [
+  {
+    title: 'Transport',
+    items: [
+      ['Tipper trucks, 2.5 t', 'Isuzu Elf', '2'],
+      ['Tipper trucks, 4 t', 'Isuzu Forward', '4'],
+      ['Tipper trucks, 12–20 t', 'Isuzu, Mercedes-Benz Atego', '2'],
+      ['Lorries', 'Mitsubishi Fuso, Nissan UD', '3'],
+      ['High-up lorries', 'Mitsubishi, Mercedes-Benz Actros', '2'],
+      ['Pick-ups', 'Toyota Hilux double cabin, Suzuki', '3'],
+    ],
+  },
+  {
+    title: 'Concrete and blockwork',
+    items: [
+      ['Concrete mixers, 350–500 L', 'Lister Petter, Lombardini, Sefex', '6'],
+      ['Concrete vibrators and pokers', 'Honda', '9'],
+      ['Concrete lift (up to 6 levels)', 'Dongfang, 22 hp diesel', '2'],
+      ['Block-making machine, 2,000 blocks a day', '200 × 200 × 400 mm', '1'],
+      ['Mobile block-making plant, 1,500 a day', 'QT35, three-phase', '1'],
+    ],
+  },
+  {
+    title: 'Steel and carpentry workshops',
+    items: [
+      ['Metal fabrication workshop sets', 'Makita, Bosch', '5'],
+      ['Welding machines', 'BXC 630 and 500', '4'],
+      ['Mobile welding machines', '', '6'],
+      ['Carpentry workshop sets (leased)', 'Circular saw, thicknesser, moulder', '4'],
+    ],
+  },
+  {
+    title: 'Site plant',
+    items: [
+      ['Standard scaffolding (500 m² sets)', '', '5'],
+      ['Compactors: roller, plate and jumping', 'BW 161AD, Robin, Honda', '4'],
+      ['Generators, including welding generator', 'Perkins, Yanmar, Astra', '3'],
+      ['Water pumps', 'Robin, Honda', '4'],
+      ['Storage containers, 20 ft and 40 ft', '', '4'],
+    ],
+  },
+  {
+    title: 'Survey',
+    items: [
+      ['Electronic total station', 'CST/Berger', '1'],
+      ['Theodolite', 'Kern T16', '1'],
+      ['Automatic level', 'Topcon', '1'],
+      ['RTK GNSS (leased)', 'Swiss make', '1'],
+    ],
+  },
+];
+---
+
+<Base
+  title="Plant and capacity"
+  description="Hebron Investments owns its own trucks, steel and carpentry workshops, block-making plant, site plant and survey equipment."
+>
+  <PageHero
+    label="Plant and capacity"
+    title="Our own trucks, our own workshop"
+    lede="We own most of the plant our projects need, so programmes do not wait on hire companies. Log books and ownership records are available to procuring entities."
+    image={photo('huye-canopy')}
+    imageAlt="Steel canopy trusses for Huye Stadium, Rwanda, fabricated in the Hebron workshop"
+  />
+
+  <section class="section section--dark">
+    <div class="wrap figures">
+      <div>
+        <h2>Annual volume of work</h2>
+        <p class="note">Value of construction work completed, from audited financial statements.</p>
+      </div>
+      <dl data-reveal-stagger>
+        {
+          site.turnover.map((t) => (
+            <div>
+              <dt>{t.year}</dt>
+              <dd>
+                <span class="cur">UGX</span>
+                <span data-count={(t.ugx / 1e9).toFixed(1)} data-decimals="1">{(t.ugx / 1e9).toFixed(1)}</span>
+                <span class="cur">bn</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2>Equipment register</h2>
+        <p class="lede">A summary of our plant and equipment, as listed in our company profile. Everything is owned unless marked leased.</p>
+      </div>
+      <div class="register" data-reveal-stagger>
+        {
+          groups.map((g) => (
+            <div class="register__group">
+              <h3>{g.title}</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Item and make</th>
+                    <th scope="col" class="num">Qty</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {g.items.map(([item, make, qty]) => (
+                    <tr>
+                      <td>
+                        <span class="item">{item}</span>
+                        {make && <span class="make">{make}</span>}
+                      </td>
+                      <td class="num">{qty}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap photos" data-reveal-stagger>
+      <figure>
+        <Image src={photo('greenhill-steel')} alt="Hebron crew erecting steel columns at Greenhill Academy, Kibuli" widths={[500, 800]} sizes="(min-width: 800px) 31vw, 92vw" />
+        <figcaption>Erecting steel columns at Greenhill Academy, Kibuli</figcaption>
+      </figure>
+      <figure>
+        <Image src={photo('hima-af-shed')} alt="The 5,000 square metre steel alternative-fuel shed at Hima Cement, Kasese" widths={[500, 800]} sizes="(min-width: 800px) 31vw, 92vw" />
+        <figcaption>5,000 m² steel shed for Hima Cement, Kasese</figcaption>
+      </figure>
+      <figure>
+        <Image src={photo('adit-mall-retaining')} alt="Reinforcement for a basement retaining wall at ADIT Mall, Mbarara" widths={[500, 800]} sizes="(min-width: 800px) 31vw, 92vw" />
+        <figcaption>Basement retaining walls at ADIT Mall, Mbarara</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <CallToAction heading="Need a contractor who can mobilise quickly?" />
+</Base>
+
+<style>
+  .figures {
+    display: grid;
+    gap: 2rem;
+    align-items: end;
+  }
+  @media (min-width: 900px) {
+    .figures {
+      grid-template-columns: 1fr 1.3fr;
+      gap: 4rem;
+    }
+  }
+  .note {
+    margin-top: 1rem;
+    color: rgb(242 244 239 / 0.7);
+  }
+  .figures dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+  }
+  .figures dl div {
+    border-top: 3px solid var(--signal);
+    padding-top: 0.75rem;
+  }
+  .figures dt {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: rgb(242 244 239 / 0.7);
+  }
+  .figures dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 1.3rem + 2.4vw, 3rem);
+    line-height: 1.05;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .cur {
+    font-size: 0.5em;
+    color: var(--signal);
+    margin-inline: 0.1em;
+  }
+  @media (max-width: 520px) {
+    .figures dl {
+      grid-template-columns: 1fr;
+    }
+    .figures dl div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+  }
+  .register {
+    display: grid;
+    gap: 3rem 4rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  }
+  .register h3 {
+    font-size: var(--step-2);
+    margin-bottom: 0.9rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+  thead th {
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--concrete);
+    padding: 0.5rem 0.5rem 0.5rem 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  td {
+    padding: 0.65rem 0.5rem 0.65rem 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  .item {
+    display: block;
+    font-weight: 500;
+  }
+  .make {
+    display: block;
+    font-size: 0.88rem;
+    color: var(--concrete);
+  }
+  tbody tr {
+    transition: background-color 160ms var(--ease-out);
+  }
+  tbody tr:hover {
+    background: var(--paper);
+  }
+  .num {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    padding-right: 0;
+  }
+  .photos {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+  figure {
+    margin: 0;
+  }
+  figure img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--concrete);
+  }
+</style>

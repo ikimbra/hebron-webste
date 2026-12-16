@@ -1,0 +1,283 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { photo } from '../data/photos';
+import { site } from '../data/site';
+
+const directors = ['Samuel Kibbe', 'Hellen Kibbe', 'Hebron Kibbe'];
+
+const team = [
+  { role: 'Site engineers', detail: 'Up to 20 years in post' },
+  { role: 'Quantity surveyors', detail: 'Bills of quantities, valuations and bid analysis' },
+  { role: 'Safety officers', detail: 'One full-time on every site' },
+  { role: 'Mechanical engineer', detail: 'Plant, workshop and building services' },
+  { role: 'Electrical foremen', detail: 'Installations and testing' },
+  { role: 'Site, carpentry and workshop foremen', detail: 'Each leading their own gang of tradespeople' },
+];
+---
+
+<Base
+  title="About us"
+  description="Hebron Investments Ltd was registered in 2002. Meet the directors and the team, and see how we work and how we keep sites safe."
+>
+  <PageHero
+    label="About Hebron"
+    title="Building in Uganda since 2002"
+    lede="Hebron Investments is a multi-disciplinary building and civil engineering company: engineers, architects, quantity surveyors and land surveyors under one roof in Bweyogerere."
+    image={photo('team-trio')}
+    imageAlt="Members of the Hebron team at the Rukungiri High Court handover"
+  />
+
+  <section class="section">
+    <div class="wrap split" data-reveal>
+      <h2>Who we are</h2>
+      <div class="prose">
+        <p>
+          Hebron Investments Ltd was registered on 10 June 2002 as a company limited by shares. Over
+          more than two decades we have built residential houses and housing estates, industrial plant
+          and infrastructure, hospitals, schools, health centres, courts and offices, and recreational
+          facilities.
+        </p>
+        <p>
+          We work as main contractor and as specialist subcontractor. Our clients include the Judiciary,
+          the Office of the Director of Public Prosecutions, Kampala Capital City Authority, FAO, UNOPS,
+          Save the Children, Hima Cement and Greenhill Academy, and our work extends across the East
+          African region.
+        </p>
+        <p>
+          Our promise is in our logo: <em>{site.tagline.toLowerCase()}</em>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper">
+    <div class="wrap split" data-reveal>
+      <h2>How we work</h2>
+      <div class="prose">
+        <p>
+          Every project runs to our written methodology. Our CEO and directors set the direction; a
+          site engineer leads each site, with foremen for building, plumbing, electrical, carpentry and
+          the steel workshop, each running their own gang.
+        </p>
+        <p>
+          Quality comes from supervision at every level, not inspection at the end. We stay in constant
+          contact with the client so the building they receive is the building they asked for.
+        </p>
+        <p>
+          Our bankers, Equity Bank, Centenary Bank, Tropical Bank and dfcu, provide trade finance
+          including bid and performance guarantees, so we can take on large public contracts.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal>
+        <h2>Leadership</h2>
+        <p class="lede">
+          Our CEO, Samuel Kibbe, has 28 years of experience in construction, 23 of them leading Hebron.
+        </p>
+      </div>
+      <div class="leaders" data-reveal>
+        <div>
+          <p class="label">Board of directors</p>
+          <ul class="names">
+            {directors.map((d) => <li>{d}</li>)}
+          </ul>
+        </div>
+        <div>
+          <p class="label">Our technical team</p>
+          <ul class="roles">
+            {
+              team.map((t) => (
+                <li>
+                  <strong>{t.role}</strong>
+                  <span>{t.detail}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="wrap safety">
+      <div class="safety__photo" data-reveal>
+        <Image
+          src={photo('team-site')}
+          alt="A Hebron site team member in a hi-vis vest"
+          widths={[500, 800]}
+          sizes="(min-width: 900px) 34vw, 92vw"
+        />
+      </div>
+      <div class="safety__text" data-reveal>
+        <p class="label">Health, safety and environment</p>
+        <h2>Everyone goes home safe</h2>
+        <ul class="checks" data-reveal-stagger>
+          <li>Every worker and associate is inducted before starting, and regularly during the job.</li>
+          <li>Everyone on site is issued personal protective equipment.</li>
+          <li>A full-time, trained safety officer is on every site.</li>
+          <li>Workmen’s compensation and contractor’s all-risk insurance on every project.</li>
+          <li>Care for the environment and for people living and working near our sites.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split" data-reveal>
+      <h2>Registered and accountable</h2>
+      <dl class="regs">
+        {
+          site.registrations.map((r) => (
+            <div>
+              <dt>{r.body}</dt>
+              <dd>{r.ref}</dd>
+            </div>
+          ))
+        }
+        <div>
+          <dt>Audited accounts</dt>
+          <dd>2021, 2022 and 2023, available to procuring entities on request</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  .split {
+    display: grid;
+    gap: 1.75rem;
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 1fr 1.4fr;
+      gap: 4rem;
+    }
+  }
+  .leaders {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 900px) {
+    .leaders {
+      grid-template-columns: 1fr 1.4fr;
+      gap: 4rem;
+    }
+  }
+  .leaders .label {
+    margin-bottom: 1rem;
+  }
+  .names,
+  .roles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .names li {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    line-height: 1;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .roles li {
+    display: grid;
+    gap: 0.2rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .roles li {
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+    }
+  }
+  .roles span {
+    color: var(--concrete);
+  }
+  .safety {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .safety {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+    }
+  }
+  .safety__photo {
+    border-radius: var(--radius);
+    overflow: hidden;
+    max-width: 440px;
+  }
+  .safety__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+  .safety__text {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .checks {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+  }
+  .checks li {
+    position: relative;
+    padding: 0.9rem 0 0.9rem 2rem;
+    border-bottom: 1px solid var(--line-dark);
+  }
+  .checks li::before {
+    content: '';
+    position: absolute;
+    left: 0.2rem;
+    top: 1.35rem;
+    width: 0.8rem;
+    height: 0.45rem;
+    border-left: 2px solid var(--signal);
+    border-bottom: 2px solid var(--signal);
+    transform: rotate(-45deg);
+  }
+  .regs {
+    margin: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .regs div {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .regs div {
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+    }
+  }
+  .regs dt {
+    font-weight: 600;
+  }
+  .regs dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--concrete);
+  }
+</style>

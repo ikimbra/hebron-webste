@@ -1,0 +1,166 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { photo } from '../data/photos';
+import { services, sectors } from '../data/services';
+---
+
+<Base
+  title="Services"
+  description="Construction and supervision, structural design, project management, bid analysis, and material supply and steel fabrication by Hebron Investments Ltd."
+>
+  <PageHero
+    label="Services"
+    title="What we do"
+    lede="Five services, one team. Clients can hire us for a single part of a project or for the whole of it, from design through to handover."
+  >
+    <ul class="jump">
+      {services.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+    </ul>
+  </PageHero>
+
+  {
+    services.map((s, i) => (
+      <section id={s.id} class:list={['section service', { 'section--paper': i % 2 === 1 }]}>
+        <div class:list={['wrap service__inner', { 'service__inner--flip': i % 2 === 1 }]}>
+          <div class="service__photo" data-reveal>
+            <Image src={photo(s.photo)} alt="" widths={[500, 800, 1200]} sizes="(min-width: 900px) 44vw, 92vw" />
+          </div>
+          <div class="service__text" data-reveal>
+            <h2>{s.title}</h2>
+            <p class="lede">{s.summary}</p>
+            <ul>
+              {s.points.map((pt) => <li>{pt}</li>)}
+            </ul>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="section section--dark">
+    <div class="wrap sectors">
+      <h2 data-reveal>Who we build for</h2>
+      <ul data-reveal-stagger>
+        {sectors.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  .jump {
+    position: relative;
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jump a {
+    display: inline-block;
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    text-decoration: none;
+    font-size: 0.92rem;
+    font-weight: 500;
+    transition: border-color 160ms var(--ease-out);
+  }
+  .jump a:hover {
+    border-color: var(--green);
+    background: var(--green);
+    color: #fff;
+  }
+  .jump a {
+    transition:
+      border-color 160ms var(--ease-out),
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .service {
+    scroll-margin-top: 80px;
+  }
+  .service__inner {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .service__inner {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+    .service__inner--flip .service__photo {
+      order: 2;
+    }
+  }
+  .service__photo {
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .service__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 700ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .service__photo:hover img {
+      transform: scale(1.04);
+    }
+  }
+  .service__text {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .service__text ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--ink);
+  }
+  .service__text li {
+    padding: 0.75rem 0 0.75rem 1.4rem;
+    border-bottom: 1px solid var(--line);
+    position: relative;
+  }
+  .service__text li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.3rem;
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--green);
+  }
+  .sectors {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 900px) {
+    .sectors {
+      grid-template-columns: 1fr 1.4fr;
+      gap: 4rem;
+    }
+  }
+  .sectors ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    columns: 2 220px;
+    column-gap: 2.5rem;
+  }
+  .sectors li {
+    break-inside: avoid;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line-dark);
+    font-size: var(--step-1);
+  }
+</style>

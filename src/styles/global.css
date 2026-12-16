@@ -1,0 +1,317 @@
+/*
+  Hebron design tokens
+  - Green comes from the Hebron logo and fleet livery.
+  - Signboard yellow is the safety band on site boards and hi-vis vests; use it sparingly.
+  - Neutrals are cool plaster and concrete, not cream.
+*/
+:root {
+  --green: #12652f;
+  --green-deep: #0b3b22;
+  --green-ink: #072616;
+  --signal: #f2c300;
+  --plaster: #f2f4ef;
+  --paper: #ffffff;
+  --ink: #15201a;
+  --concrete: #5d675f;
+  --line: #d3d9d1;
+  --line-dark: rgb(255 255 255 / 0.16);
+
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --font-body: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --step-2: clamp(1.6rem, 1.35rem + 1.2vw, 2.3rem);
+  --step-3: clamp(2.2rem, 1.7rem + 2.4vw, 3.6rem);
+  /* Page titles scale with height too, so short laptop screens keep content above the fold. */
+  --step-4: clamp(2.6rem, min(2rem + 5vw, 11svh), 6.4rem);
+
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --max: 1240px;
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--plaster);
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  margin: 0;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--step-4);
+}
+h2 {
+  font-size: var(--step-3);
+}
+h3 {
+  font-size: var(--step-1);
+  line-height: 1.1;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--signal);
+  color: var(--ink);
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(4rem, 9vw, 7.5rem);
+}
+/* Directly under a page header the content should start close, not after a blank band. */
+.page-hero + .section,
+.cs-hero + .section {
+  padding-top: clamp(2.5rem, min(5vw, 7svh), 4rem);
+}
+
+.section--dark {
+  background: var(--green-deep);
+  color: var(--plaster);
+}
+
+.section--paper {
+  background: var(--paper);
+}
+
+/* Small uppercase label in mono: used for field names on signboards and section labels. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--concrete);
+}
+.section--dark .label {
+  color: rgb(242 244 239 / 0.65);
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  max-width: 38ch;
+}
+
+.prose {
+  max-width: 64ch;
+  display: grid;
+  gap: 1.1em;
+}
+
+.section-head {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+}
+.section-head--split {
+  grid-template-columns: 1fr;
+  align-items: end;
+}
+@media (min-width: 860px) {
+  .section-head--split {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 3rem;
+  }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.35em;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn--primary {
+  background: var(--signal);
+  color: var(--green-ink);
+}
+.btn--primary:hover {
+  background: #ffd323;
+}
+.btn--green {
+  background: var(--green);
+  color: #fff;
+}
+.btn--green:hover {
+  background: var(--green-deep);
+}
+.btn--ghost {
+  border-color: currentColor;
+  color: inherit;
+  background: transparent;
+}
+.btn--ghost:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.text-link {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  text-decoration-color: var(--signal);
+  transition: text-decoration-color 160ms var(--ease-out);
+}
+.text-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* The fleet stripe: green over yellow, as painted on Hebron trucks and site boards. */
+.stripe {
+  height: 10px;
+  background: linear-gradient(to bottom, var(--green) 0 60%, var(--signal) 60% 100%);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Motion ---------- */
+
+/* Smooth cross-page transitions in browsers that support them. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+.header {
+  view-transition-name: site-header;
+}
+
+/* Scroll reveal: only hides content once JS has confirmed it can reveal it. */
+.js [data-reveal],
+.js [data-reveal-stagger] > * {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-in,
+.js [data-reveal-stagger] > .is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Load-in for page headings. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+.rise {
+  animation: rise 800ms var(--ease-out) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Leave room for the mobile action bar. */
+@media (max-width: 899px) {
+  body {
+    padding-bottom: calc(68px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal],
+  .js [data-reveal-stagger] > * {
+    opacity: 1;
+    transform: none;
+  }
+}

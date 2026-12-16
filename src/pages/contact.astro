@@ -1,0 +1,225 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Signboard from '../components/Signboard.astro';
+import { site, whatsappLink } from '../data/site';
+import { sectors } from '../data/services';
+---
+
+<Base
+  title="Contact"
+  description="Call, WhatsApp or visit Hebron Investments Ltd at Plot 433 Jinja Road, Kazinga, Bweyogerere."
+>
+  <PageHero
+    label="Contact"
+    title="Tell us what you plan to build"
+    lede="Call, email, send a WhatsApp message, or visit our office on Jinja Road in Bweyogerere. For tenders, send the procurement reference and closing date so we can respond in time."
+  />
+
+  <section class="section">
+    <div class="wrap contact">
+      <form class="form" id="enquiry" novalidate data-reveal>
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" name="name" type="text" autocomplete="name" required />
+          <p class="error" id="name-error" hidden>Enter your name so we know who to reply to.</p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="org">Organisation <span>(optional)</span></label>
+            <input id="org" name="org" type="text" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label for="phone">Phone <span>(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="type">Type of project</label>
+            <select id="type" name="type">
+              <option value="">Choose one</option>
+              {sectors.map((s) => <option>{s}</option>)}
+              <option>Tender or bid</option>
+              <option>Something else</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="location">Site location <span>(optional)</span></label>
+            <input id="location" name="location" type="text" placeholder="e.g. Mukono" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">About the project</label>
+          <textarea id="message" name="message" rows="6" required
+            placeholder="What you want to build, rough size, and when you hope to start"></textarea>
+          <p class="error" id="message-error" hidden>Add a few words about the project.</p>
+        </div>
+        <div class="form__submit">
+          <button class="btn btn--green" type="submit">Send on WhatsApp</button>
+          <p class="hint">This opens WhatsApp with your message filled in, ready to send to Hebron.</p>
+        </div>
+        <noscript>
+          <p class="hint">
+            This form needs JavaScript. You can call us on <a href={site.phoneHref}>{site.phone}</a> or email
+            <a href={`mailto:${site.email}`}>{site.email}</a> instead.
+          </p>
+        </noscript>
+      </form>
+
+      <aside class="contact__side" data-reveal>
+        <Signboard
+          eyebrow="Head office"
+          title="Hebron Investments Ltd"
+          headingLevel="p"
+          rows={[
+            { label: 'Address', value: site.address.lines.join(', ') },
+            { label: 'Post', value: site.address.postal },
+            { label: 'Phone', value: site.phone },
+            { label: 'Email', value: site.email },
+          ]}
+        />
+        <div class="contact__actions">
+          <a class="btn btn--primary" href={site.phoneHref}>Call {site.phone}</a>
+          <a class="btn btn--ghost" href={whatsappLink()} target="_blank" rel="noopener">Open WhatsApp</a>
+          <a class="btn btn--ghost" href={`mailto:${site.email}`}>Email {site.email}</a>
+          <a class="text-link" href={site.address.mapUrl} target="_blank" rel="noopener">Get directions to our office</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { whatsappLink } from '../data/site';
+
+  const form = document.getElementById('enquiry') as HTMLFormElement | null;
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? '').trim();
+
+    let firstInvalid: HTMLElement | null = null;
+    for (const id of ['name', 'message']) {
+      const input = document.getElementById(id) as HTMLInputElement;
+      const err = document.getElementById(`${id}-error`)!;
+      const bad = !get(id);
+      err.hidden = !bad;
+      input.setAttribute('aria-invalid', String(bad));
+      if (bad) input.setAttribute('aria-describedby', `${id}-error`);
+      else input.removeAttribute('aria-describedby');
+      if (bad && !firstInvalid) firstInvalid = input;
+    }
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+
+    const details = [
+      `Name: ${get('name')}`,
+      get('org') && `Organisation: ${get('org')}`,
+      get('phone') && `Phone: ${get('phone')}`,
+      get('type') && `Project type: ${get('type')}`,
+      get('location') && `Location: ${get('location')}`,
+    ].filter(Boolean);
+
+    const text = [
+      'Hello Hebron, I would like to discuss a project.',
+      details.join('\n'),
+      get('message'),
+    ].join('\n\n');
+
+    window.open(whatsappLink(text), '_blank', 'noopener');
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3.5rem;
+    align-items: start;
+  }
+  @media (min-width: 960px) {
+    .contact {
+      grid-template-columns: 1.4fr 1fr;
+      gap: 5rem;
+    }
+  }
+  .form {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .field-row {
+    display: grid;
+    gap: 1.4rem;
+  }
+  @media (min-width: 640px) {
+    .field-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+  label {
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  label span {
+    font-weight: 400;
+    color: var(--concrete);
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #b9c1b8;
+    border-radius: var(--radius);
+    padding: 0.8rem 0.9rem;
+    width: 100%;
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgb(18 101 47 / 0.2);
+  }
+  [aria-invalid='true'] {
+    border-color: #b3261e;
+  }
+  .error {
+    color: #b3261e;
+    font-size: 0.9rem;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .form__submit {
+    display: grid;
+    gap: 0.6rem;
+    justify-items: start;
+  }
+  .hint {
+    font-size: 0.9rem;
+    color: var(--concrete);
+  }
+  .contact__side {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .contact__actions {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+  .contact__actions .btn--ghost {
+    color: var(--green);
+  }
+</style>

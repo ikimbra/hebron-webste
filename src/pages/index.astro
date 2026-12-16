@@ -1,0 +1,673 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import HeroSlider from '../components/HeroSlider.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CallToAction from '../components/CallToAction.astro';
+import { photo } from '../data/photos';
+import { site, clients, ugxBn } from '../data/site';
+import { services } from '../data/services';
+import { projects } from '../data/projects';
+
+const featured = projects.filter((p) => p.featured);
+const maxTurnover = Math.max(...site.turnover.map((t) => t.ugx));
+const years = new Date().getFullYear() - site.founded;
+const latest = site.turnover[site.turnover.length - 1];
+
+const stats = [
+  { value: years, decimals: 0, suffix: '', label: 'Years building in Uganda' },
+  { value: projects.length, decimals: 0, suffix: '+', label: 'Projects in our portfolio' },
+  { value: Number((latest.ugx / 1e9).toFixed(1)), decimals: 1, prefix: 'UGX ', suffix: 'bn', label: `Work completed in ${latest.year}` },
+  { value: 13, decimals: 0, suffix: '', label: 'Trucks in our own fleet' },
+];
+
+const steps = [
+  {
+    title: 'Brief and site visit',
+    text: 'We visit the site, take your brief and study the drawings or tender documents.',
+  },
+  {
+    title: 'Design and costing',
+    text: 'Our engineers design the structure and our quantity surveyors price it in a bill of quantities.',
+  },
+  {
+    title: 'Build and supervise',
+    text: 'A site engineer, foremen and a safety officer run the site, and you get regular progress updates.',
+  },
+  {
+    title: 'Inspect and hand over',
+    text: 'We walk the finished building with you, put right anything that is not to standard, and hand it over formally.',
+  },
+];
+---
+
+<Base>
+  <HeroSlider />
+
+  <!-- Figures -->
+  <section class="stats" id="after-hero" aria-label="Hebron in numbers">
+    <div class="wrap">
+      <dl class="stats__grid" data-reveal-stagger>
+        {
+          stats.map((s) => (
+            <div class="stat">
+              <dt>{s.label}</dt>
+              <dd>
+                {s.prefix && <span class="stat__affix">{s.prefix}</span>}
+                <span data-count={s.value} data-decimals={s.decimals}>{s.value.toFixed(s.decimals)}</span>
+                {s.suffix && <span class="stat__affix">{s.suffix}</span>}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- Clients ticker -->
+  <section class="clients" aria-labelledby="clients-label">
+    <p class="label clients__label" id="clients-label">We have built for</p>
+    <div class="marquee">
+      <ul class="marquee__track">
+        {clients.map((c) => <li>{c}</li>)}
+      </ul>
+      <ul class="marquee__track" aria-hidden="true">
+        {clients.map((c) => <li>{c}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal>
+        <h2>From drawings to handover</h2>
+        <p class="lede">
+          One company designs, builds, supplies and manages. That means fewer hand-offs and one team
+          answerable for the result.
+        </p>
+      </div>
+      <ul class="services" data-reveal-stagger>
+        {
+          services.map((s) => (
+            <li>
+              <a href={`/services/#${s.id}`}>
+                <h3>{s.title}</h3>
+                <p>{s.summary}</p>
+                <span class="services__thumb" aria-hidden="true">
+                  <Image src={photo(s.photo)} alt="" widths={[240]} sizes="160px" />
+                </span>
+                <span class="services__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M5 12h12m-5-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" /></svg>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="section section--paper">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal>
+        <h2>Recent work</h2>
+        <div class="head-aside">
+          <p>
+            Courts, offices, hospitals, campuses, apartments and commercial buildings, from Gulu to
+            Kabale and across the border in Rwanda.
+          </p>
+          <a class="text-link" href="/projects/">See all {projects.length} projects</a>
+        </div>
+      </div>
+      <div class="grid-projects" data-reveal-stagger>
+        {featured.map((p) => <div><ProjectCard project={p} /></div>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal>
+        <h2>How a project runs</h2>
+        <p class="lede">The same four stages on every job, whether it is a classroom block or a high court.</p>
+      </div>
+      <ol class="process" data-reveal>
+        {
+          steps.map((s, i) => (
+            <li style={`--i:${i}`}>
+              <span class="process__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Capacity -->
+  <section class="section section--dark">
+    <div class="wrap capacity">
+      <div class="capacity__text" data-reveal>
+        <h2>Capacity you can check</h2>
+        <p class="lede">Value of construction work we completed each year, from our audited accounts.</p>
+        <dl class="turnover">
+          {
+            site.turnover.map((t, i) => (
+              <div class="turnover__row" style={`--i:${i}`}>
+                <dt>{t.year}</dt>
+                <dd>
+                  <span class="turnover__bar" style={`--w:${(t.ugx / maxTurnover) * 100}%`} />
+                  <span class="turnover__value">{ugxBn(t.ugx)}</span>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="capacity__own" data-reveal>
+        <p class="label">What we own</p>
+        <ul>
+          <li><strong>Truck fleet</strong> Tippers from 2.5 to 20 tonnes, lorries, high-up trucks and pick-ups</li>
+          <li><strong>Steel workshop</strong> Welding plant, drills and hydraulic benders for trusses, frames and gates</li>
+          <li><strong>Block plant</strong> Two block-making machines producing up to 3,500 blocks a day</li>
+          <li><strong>Site plant</strong> Concrete mixers, vibrators, compactors, a concrete lift and generators</li>
+          <li><strong>Survey kit</strong> Electronic total station, theodolite and automatic level</li>
+        </ul>
+        <a class="btn btn--ghost" href="/capacity/">See the equipment register</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safety and people -->
+  <section class="section">
+    <div class="wrap people">
+      <div class="people__photo" data-reveal>
+        <Image
+          src={photo('team-vests')}
+          alt="Hebron site staff in branded hi-vis vests"
+          widths={[600, 900, 1300]}
+          sizes="(min-width: 900px) 50vw, 92vw"
+        />
+      </div>
+      <div class="people__text" data-reveal>
+        <h2>A safety officer on every site</h2>
+        <div class="prose">
+          <p>
+            Every worker is inducted before they start and again during the job, and everyone on site
+            wears protective equipment. A full-time, trained safety officer is on every site we run.
+          </p>
+          <p>
+            Each project is covered by workmen’s compensation and contractor’s all-risk insurance with
+            reputable insurers. Our engineers, quantity surveyors and foremen supervise at every level
+            and keep the client informed throughout.
+          </p>
+        </div>
+        <a class="text-link" href="/about/">More about Hebron</a>
+      </div>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<style>
+  /* Stats band */
+  .stats {
+    background: var(--green-deep);
+    color: #fff;
+    border-top: 4px solid var(--signal);
+  }
+  .stats__grid {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (min-width: 900px) {
+    .stats__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.35rem;
+    padding: clamp(1.4rem, 3vw, 2.2rem) clamp(0.9rem, 2.5vw, 2rem);
+    border-left: 1px solid var(--line-dark);
+  }
+  .stat:nth-child(2n + 1) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  @media (max-width: 899px) {
+    .stat:nth-child(n + 3) {
+      border-top: 1px solid var(--line-dark);
+    }
+  }
+  @media (min-width: 900px) {
+    .stat:nth-child(2n + 1) {
+      border-left: 1px solid var(--line-dark);
+      padding-left: clamp(0.9rem, 2.5vw, 2rem);
+    }
+    .stat:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+  }
+  .stat dt {
+    font-size: 0.9rem;
+    color: rgb(242 244 239 / 0.72);
+    line-height: 1.35;
+  }
+  .stat dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.3rem, 1.6rem + 3vw, 4rem);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat__affix {
+    font-size: 0.55em;
+    color: var(--signal);
+  }
+
+  /* Clients ticker */
+  .clients {
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    padding-block: 1.5rem;
+    overflow: hidden;
+  }
+  .clients__label {
+    width: min(100% - 2 * var(--gutter), var(--max));
+    margin: 0 auto 0.9rem;
+  }
+  .marquee {
+    display: flex;
+    width: max-content;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .marquee__track {
+    display: flex;
+    flex-shrink: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    animation: marquee 48s linear infinite;
+  }
+  .clients:hover .marquee__track {
+    animation-play-state: paused;
+  }
+  .marquee__track li {
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: clamp(1.3rem, 1rem + 1vw, 1.8rem);
+    white-space: nowrap;
+    color: var(--concrete);
+    transition: color 200ms var(--ease-out);
+  }
+  .marquee__track li:hover {
+    color: var(--green);
+  }
+  .marquee__track li::after {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin: 0 1.6rem;
+    background: var(--signal);
+    vertical-align: middle;
+    transform: rotate(45deg) translateY(-2px);
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee {
+      width: auto;
+      mask-image: none;
+      padding-inline: var(--gutter);
+    }
+    .marquee__track {
+      flex-wrap: wrap;
+      flex-shrink: 1;
+      animation: none;
+      row-gap: 0.4rem;
+    }
+    .marquee__track[aria-hidden] {
+      display: none;
+    }
+  }
+
+  /* Services */
+  .services {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+  }
+  .services a {
+    position: relative;
+    display: grid;
+    gap: 0.5rem 2.5rem;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .services a::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 -1px 0;
+    background: var(--paper);
+    z-index: -1;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 380ms var(--ease-out);
+  }
+  .services li {
+    position: relative;
+    z-index: 0;
+  }
+  @media (min-width: 800px) {
+    .services a {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 120px 44px;
+      align-items: center;
+      padding-inline: 0;
+      transition: padding 380ms var(--ease-out);
+    }
+  }
+  .services h3 {
+    font-size: var(--step-2);
+    transition: color 200ms var(--ease-out);
+  }
+  .services p {
+    color: var(--concrete);
+    max-width: 56ch;
+  }
+  .services__thumb {
+    display: none;
+    border-radius: var(--radius);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+  .services__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition:
+      filter 380ms var(--ease-out),
+      opacity 380ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  .services__arrow {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    place-items: center;
+    color: var(--ink);
+    transition:
+      background-color 260ms var(--ease-out),
+      color 260ms var(--ease-out),
+      transform 260ms var(--ease-out),
+      border-color 260ms var(--ease-out);
+  }
+  .services__arrow svg {
+    width: 20px;
+    height: 20px;
+  }
+  @media (min-width: 800px) {
+    .services__thumb {
+      display: block;
+    }
+    .services__arrow {
+      display: grid;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .services a:hover::before {
+      transform: scaleY(1);
+    }
+    .services a:hover {
+      padding-inline: 1.25rem;
+    }
+    .services a:hover h3 {
+      color: var(--green);
+    }
+    .services a:hover .services__thumb img {
+      filter: none;
+      opacity: 1;
+      transform: scale(1.06);
+    }
+    .services a:hover .services__arrow {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+      transform: rotate(-45deg);
+    }
+  }
+
+  /* Projects */
+  .head-aside {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+    color: var(--concrete);
+  }
+  .grid-projects {
+    display: grid;
+    gap: 2.5rem 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+
+  /* Process timeline: the line draws across as the section scrolls in. */
+  .process {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2rem;
+    position: relative;
+  }
+  .process li {
+    position: relative;
+    padding-left: 3.75rem;
+  }
+  .process::before,
+  .process::after {
+    content: '';
+    position: absolute;
+    left: 1.3rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: var(--line);
+  }
+  .process::after {
+    background: var(--green);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 1600ms var(--ease-out) 200ms;
+  }
+  .process.is-in::after,
+  :global(html:not(.js)) .process::after {
+    transform: none;
+  }
+  .process__num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--plaster);
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    z-index: 1;
+    transition:
+      background-color 400ms var(--ease-out),
+      color 400ms var(--ease-out);
+    transition-delay: calc(300ms + var(--i) * 300ms);
+  }
+  .process.is-in .process__num {
+    background: var(--green);
+    color: #fff;
+  }
+  .process h3 {
+    font-size: var(--step-1);
+    margin: 0.55rem 0 0.5rem;
+  }
+  .process p {
+    color: var(--concrete);
+    max-width: 34ch;
+  }
+  @media (min-width: 900px) {
+    .process {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.5rem;
+    }
+    .process li {
+      padding-left: 0;
+      padding-top: 4rem;
+    }
+    .process::before,
+    .process::after {
+      left: 1.3rem;
+      right: 1.3rem;
+      top: 1.3rem;
+      bottom: auto;
+      width: auto;
+      height: 2px;
+    }
+    .process::after {
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+  }
+
+  /* Capacity */
+  .capacity {
+    display: grid;
+    gap: 3.5rem;
+  }
+  @media (min-width: 960px) {
+    .capacity {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 5rem;
+    }
+  }
+  .capacity__text {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .turnover {
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+  .turnover__row {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+  .turnover dt {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: rgb(242 244 239 / 0.7);
+  }
+  .turnover dd {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .turnover__bar {
+    display: block;
+    height: 2.6rem;
+    width: calc(var(--w) * 0.62);
+    background: rgb(242 244 239 / 0.28);
+    border-radius: 2px;
+    transform-origin: left;
+    transition: transform 1100ms var(--ease-out);
+    transition-delay: calc(250ms + var(--i) * 180ms);
+  }
+  .turnover__row:last-child .turnover__bar {
+    background: var(--signal);
+  }
+  :global(.js) .capacity__text:not(.is-in) .turnover__bar {
+    transform: scaleX(0);
+  }
+  .turnover__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-2);
+    white-space: nowrap;
+  }
+  .capacity__own {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    justify-items: start;
+  }
+  .capacity__own ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+  }
+  .capacity__own li {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line-dark);
+    color: rgb(242 244 239 / 0.75);
+    font-size: 0.97rem;
+  }
+  .capacity__own strong {
+    display: block;
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* People */
+  .people {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .people {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+    }
+  }
+  .people__photo {
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .people__photo img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .people__text {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+</style>

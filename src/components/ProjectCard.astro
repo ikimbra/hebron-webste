@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import Signboard from './Signboard.astro';
+import { photo } from '../data/photos';
+import { sectorLabels, type Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const rows = [
+  ...(p.client ? [{ label: 'Client', value: p.client }] : []),
+  { label: 'Location', value: p.location },
+  { label: 'Works', value: p.works },
+];
+const href = p.caseStudy ? `/projects/${p.slug}/` : undefined;
+const Wrapper = href ? 'a' : 'article';
+---
+
+<Wrapper class:list={['card', { 'card--link': href }]} href={href} data-sector={p.sector}>
+  {
+    p.photo && (
+      <div class="card__photo">
+        <Image
+          src={photo(p.photo)}
+          alt={`${p.title}, ${p.location}`}
+          widths={[420, 640, 900]}
+          sizes="(min-width: 1100px) 380px, (min-width: 700px) 45vw, 92vw"
+        />
+        <span class="card__sector">{sectorLabels[p.sector]}</span>
+      </div>
+    )
+  }
+  <Signboard
+    title={p.title}
+    eyebrow={p.photo ? 'Project' : sectorLabels[p.sector]}
+    rows={rows}
+    class="card__board"
+  />
+  {href && <span class="card__more">Read the case study →</span>}
+</Wrapper>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    transition: transform 350ms var(--ease-out);
+  }
+  .card :global(.board) {
+    transition: box-shadow 350ms var(--ease-out);
+  }
+  .card__photo {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: var(--line);
+  }
+  .card__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 500ms var(--ease-out);
+  }
+  .card__sector {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    background: rgb(7 38 22 / 0.82);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.55rem;
+    border-radius: 2px;
+  }
+  .card__photo + :global(.card__board) {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    border-top: 0;
+  }
+  :global(.card__board) {
+    flex: 1;
+  }
+  .card__more {
+    margin-top: 0.85rem;
+    font-weight: 600;
+    color: var(--green);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card--link:hover {
+      transform: translateY(-4px);
+    }
+    .card--link:hover :global(.board) {
+      box-shadow: 0 18px 36px -18px rgb(7 38 22 / 0.45);
+    }
+    .card:hover .card__photo img {
+      transform: scale(1.04);
+    }
+    .card--link:hover .card__more {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+</style>

@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/big-shoulders-display';
+import '@fontsource-variable/instrument-sans';
+import '@fontsource/ibm-plex-mono/400';
+import '@fontsource/ibm-plex-mono/500';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import { getImage } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import ActionBar from '../components/ActionBar.astro';
+import { site } from '../data/site';
+import { photo } from '../data/photos';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+
+const {
+  title,
+  description = 'Hebron Investments Ltd is a Ugandan building and civil engineering contractor, building courts, schools, hospitals, housing and commercial buildings since 2002.',
+  image,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Building contractors in Uganda`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const defaultOg = await getImage({ src: photo('rukungiri-front'), width: 1200, format: 'jpg' });
+const ogImage = new URL(image ?? defaultOg.src, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="en-UG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0b3b22" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'GeneralContractor',
+        name: site.name,
+        slogan: site.tagline,
+        foundingDate: String(site.founded),
+        telephone: site.phone,
+        email: site.email,
+        url: Astro.site?.toString(),
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: 'Plot 433 Jinja Road, Kazinga',
+          addressLocality: 'Bweyogerere',
+          addressRegion: 'Wakiso',
+          addressCountry: 'UG',
+        },
+      })}
+    />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <ActionBar />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

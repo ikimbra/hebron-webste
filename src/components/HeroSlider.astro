@@ -1,0 +1,464 @@
+---
+import { Image } from 'astro:assets';
+import Signboard from './Signboard.astro';
+import { photo } from '../data/photos';
+import { site } from '../data/site';
+
+const slides = [
+  {
+    photo: 'rukungiri-front',
+    alt: 'Rukungiri High Court, built by Hebron Investments for the Judiciary of Uganda',
+    title: 'Rukungiri High Court',
+    href: '/projects/rukungiri-high-court/',
+    rows: [
+      { label: 'Client', value: 'The Judiciary of Uganda' },
+      { label: 'Contractor', value: 'Hebron Investments Ltd' },
+      { label: 'Status', value: 'Completed and handed over' },
+    ],
+  },
+  {
+    photo: 'adit-mall',
+    alt: 'ADIT Mall in Mbarara, built by Hebron Investments',
+    title: 'ADIT Mall, Mbarara',
+    href: '/projects/',
+    rows: [
+      { label: 'Type', value: 'Shopping mall with basement parking' },
+      { label: 'Contractor', value: 'Hebron Investments Ltd' },
+      { label: 'Status', value: 'Completed, home to Tropical Bank Mbarara' },
+    ],
+  },
+  {
+    photo: 'bulindo-exterior',
+    alt: 'Bulindo Apartments, a four-storey block built by Hebron Investments',
+    title: 'Bulindo Apartments',
+    href: '/projects/bulindo-apartments/',
+    rows: [
+      { label: 'Location', value: 'Bulindo, Wakiso' },
+      { label: 'Contractor', value: 'Hebron Investments Ltd' },
+      { label: 'Finish', value: 'Fitted to move-in standard' },
+    ],
+  },
+];
+
+const years = new Date().getFullYear() - site.founded;
+---
+
+<section class="hero" data-hero aria-roledescription="carousel" aria-label="Featured projects">
+  <div class="hero__slides">
+    {
+      slides.map((s, i) => (
+        <div class:list={['hero__slide', { 'is-active': i === 0 }]} data-slide>
+          <Image
+            src={photo(s.photo)}
+            alt={s.alt}
+            widths={[640, 960, 1440, 1920]}
+            sizes="100vw"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : 'low'}
+          />
+        </div>
+      ))
+    }
+  </div>
+  <div class="hero__shade"></div>
+
+  <div class="wrap hero__inner">
+    <div class="hero__text">
+      <p class="hero__tag rise">{site.tagline}</p>
+      <h1 class="rise" style="--rise-delay:80ms">We build Uganda’s courts, schools, hospitals and homes.</h1>
+      <p class="hero__lede rise" style="--rise-delay:180ms">
+        Hebron Investments is a building and civil engineering contractor based in Bweyogerere. For
+        over {years} years we have built for the Judiciary, government agencies, UN bodies, schools and private
+        developers across Uganda.
+      </p>
+      <div class="hero__actions rise" style="--rise-delay:280ms">
+        <a class="btn btn--primary" href="/projects/">See our projects</a>
+        <a class="btn btn--ghost" href="/contact/">Talk to us</a>
+      </div>
+    </div>
+
+    <div class="hero__aside rise" style="--rise-delay:420ms">
+      <div class="hero__boards">
+        {
+          slides.map((s, i) => (
+            <a
+              class:list={['hero__board', { 'is-active': i === 0 }]}
+              href={s.href}
+              data-board
+              aria-hidden={i === 0 ? undefined : 'true'}
+              tabindex={i === 0 ? undefined : -1}
+            >
+              <Signboard variant="overlay" headingLevel="p" title={s.title} rows={s.rows} />
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="hero__controls">
+        <div class="hero__dots" role="group" aria-label="Choose a project">
+          {
+            slides.map((s, i) => (
+              <button
+                type="button"
+                class:list={['hero__dot', { 'is-active': i === 0 }]}
+                data-dot={i}
+                aria-label={`Show ${s.title}`}
+                aria-current={i === 0 ? 'true' : undefined}
+              >
+                <span class="hero__dot-fill"></span>
+              </button>
+            ))
+          }
+        </div>
+        <button type="button" class="hero__pause" data-pause aria-label="Pause slideshow">
+          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor"></path></svg>
+          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#after-hero" aria-label="Scroll to content">
+    <span></span>
+  </a>
+</section>
+
+<script>
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (hero) {
+    const slides = hero.querySelectorAll<HTMLElement>('[data-slide]');
+    const boards = hero.querySelectorAll<HTMLElement>('[data-board]');
+    const dots = hero.querySelectorAll<HTMLButtonElement>('[data-dot]');
+    const pauseBtn = hero.querySelector<HTMLButtonElement>('[data-pause]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let paused = reduce;
+
+    const show = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === index));
+      boards.forEach((b, i) => {
+        const on = i === index;
+        b.classList.toggle('is-active', on);
+        if (on) {
+          b.removeAttribute('aria-hidden');
+          b.removeAttribute('tabindex');
+        } else {
+          b.setAttribute('aria-hidden', 'true');
+          b.setAttribute('tabindex', '-1');
+        }
+      });
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-active', i === index);
+        if (i === index) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+    };
+
+    // The progress fill of the active dot drives timing: when its animation ends, advance.
+    dots.forEach((d, i) => {
+      d.addEventListener('click', () => show(i));
+      d.querySelector('.hero__dot-fill')?.addEventListener('animationend', () => {
+        if (!paused && i === index) show(index + 1);
+      });
+    });
+
+    const setPaused = (p: boolean) => {
+      paused = p;
+      hero.classList.toggle('is-paused', p);
+      pauseBtn?.setAttribute('aria-label', p ? 'Play slideshow' : 'Pause slideshow');
+    };
+    pauseBtn?.addEventListener('click', () => setPaused(!paused));
+    setPaused(paused);
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    /* Fill the screen below the sticky header (76px), never taller than 920px. */
+    min-height: min(calc(100svh - 76px), 920px);
+    display: grid;
+    align-items: end;
+    color: #fff;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--green-ink);
+  }
+  .hero__slides,
+  .hero__slide {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+  .hero__slide {
+    opacity: 0;
+    transition: opacity 1200ms var(--ease-out);
+  }
+  .hero__slide.is-active {
+    opacity: 1;
+  }
+  .hero__slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 40%;
+    transform: scale(1.08);
+  }
+  .hero__slide.is-active img {
+    animation: kenburns 9s linear both;
+  }
+  .hero.is-paused .hero__slide.is-active img {
+    animation-play-state: paused;
+  }
+  @keyframes kenburns {
+    from {
+      transform: scale(1.12) translate3d(1%, 0, 0);
+    }
+    to {
+      transform: scale(1.02) translate3d(0, 0, 0);
+    }
+  }
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(7 38 22 / 0.94) 0%, rgb(7 38 22 / 0.6) 42%, rgb(7 38 22 / 0.1) 78%),
+      linear-gradient(to right, rgb(7 38 22 / 0.6), transparent 70%);
+  }
+  .hero__inner {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: clamp(2.5rem, 9svh, 8rem) clamp(2.5rem, 6svh, 5rem);
+    align-items: end;
+  }
+  @media (min-width: 1000px) {
+    .hero__inner {
+      grid-template-columns: 1fr 350px;
+      gap: 4rem;
+    }
+  }
+  .hero__text {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 900px;
+  }
+  .hero__tag {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero__tag::before {
+    content: '';
+    width: 2.5rem;
+    height: 2px;
+    background: var(--signal);
+  }
+  .hero h1 {
+    /* Sized by width and height: on wide but short screens the headline must leave
+       room for the lede and buttons above the fold. */
+    font-size: clamp(2.6rem, min(1.6rem + 5.6vw, 10.5svh), 6.6rem);
+    line-height: 0.9;
+  }
+  .hero__lede {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    max-width: 52ch;
+    color: rgb(255 255 255 / 0.9);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Signboards: stacked in one grid cell, crossfading with the photos. */
+  .hero__aside {
+    display: grid;
+    gap: 1rem;
+    max-width: 380px;
+  }
+  .hero__boards {
+    display: grid;
+  }
+  .hero__board {
+    grid-area: 1 / 1;
+    display: block;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(14px) rotate(-1.2deg);
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 600ms var(--ease-out),
+      visibility 0s linear 600ms;
+  }
+  .hero__board.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 150ms, 150ms, 0s;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hero__board.is-active:hover {
+      transform: translateY(-3px);
+    }
+  }
+
+  .hero__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .hero__dots {
+    display: flex;
+    gap: 0.4rem;
+    flex: 1;
+  }
+  .hero__dot {
+    position: relative;
+    flex: 1;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .hero__dot::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 3px;
+    transform: translateY(-50%);
+    background: rgb(255 255 255 / 0.3);
+    border-radius: 2px;
+  }
+  .hero__dot-fill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 3px;
+    width: 100%;
+    transform: translateY(-50%) scaleX(0);
+    transform-origin: left;
+    background: var(--signal);
+    border-radius: 2px;
+  }
+  .hero__dot.is-active .hero__dot-fill {
+    animation: progress 7s linear both;
+  }
+  .hero.is-paused .hero__dot.is-active .hero__dot-fill {
+    animation-play-state: paused;
+  }
+  @keyframes progress {
+    to {
+      transform: translateY(-50%) scaleX(1);
+    }
+  }
+  .hero__pause {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    background: rgb(7 38 22 / 0.4);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-out);
+  }
+  .hero__pause:hover {
+    background: rgb(7 38 22 / 0.8);
+  }
+  .hero__pause svg {
+    width: 16px;
+    height: 16px;
+  }
+  .icon-play,
+  .hero.is-paused .icon-pause {
+    display: none;
+  }
+  .hero.is-paused .icon-play {
+    display: block;
+  }
+
+  .hero__scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 1.1rem;
+    translate: -50% 0;
+    width: 26px;
+    height: 40px;
+    border: 2px solid rgb(255 255 255 / 0.55);
+    border-radius: 14px;
+    display: none;
+  }
+  .hero__scroll span {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    width: 4px;
+    height: 8px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background: #fff;
+    animation: scrollcue 1.8s var(--ease-out) infinite;
+  }
+  @keyframes scrollcue {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+  @media (min-width: 1000px) and (min-height: 760px) {
+    .hero__scroll {
+      display: block;
+    }
+  }
+
+  @media (max-height: 820px) {
+    .hero__text {
+      gap: 1.1rem;
+    }
+    .hero__lede {
+      font-size: var(--step-0);
+    }
+  }
+  @media (max-width: 999px) {
+    .hero__inner {
+      padding-top: clamp(4rem, 12svh, 7rem);
+    }
+    .hero__aside {
+      max-width: none;
+    }
+  }
+  @media (max-width: 560px) {
+    .hero__board :global(.board__row:nth-child(n + 2)) {
+      display: none;
+    }
+    .hero__inner {
+      gap: 2rem;
+    }
+    .hero__actions .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      white-space: nowrap;
+      padding-inline: 1.1em;
+    }
+  }
+</style>

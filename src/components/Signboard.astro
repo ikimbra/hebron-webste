@@ -1,0 +1,134 @@
+---
+/**
+ * A project signboard, modelled on the boards that stand at the gate of every
+ * Ugandan construction site: project name up top, then client, contractor and
+ * scope, with the Hebron green-and-yellow stripe along the bottom.
+ */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  rows: { label: string; value: string }[];
+  headingLevel?: 'h2' | 'h3' | 'p';
+  variant?: 'card' | 'overlay';
+  class?: string;
+}
+
+const {
+  eyebrow = 'Project',
+  title,
+  rows,
+  headingLevel = 'h3',
+  variant = 'card',
+  class: className,
+} = Astro.props;
+const Heading = headingLevel;
+---
+
+<div class:list={['board', `board--${variant}`, className]}>
+  <span class="board__bolt board__bolt--tl" aria-hidden="true"></span>
+  <span class="board__bolt board__bolt--tr" aria-hidden="true"></span>
+  <div class="board__head">
+    <span class="board__eyebrow">{eyebrow}</span>
+    <Heading class="board__title">{title}</Heading>
+  </div>
+  <dl class="board__rows">
+    {
+      rows.map((r) => (
+        <div class="board__row">
+          <dt>{r.label}</dt>
+          <dd>{r.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <div class="stripe"></div>
+</div>
+
+<style>
+  .board {
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .board--overlay {
+    box-shadow:
+      0 1px 2px rgb(7 38 22 / 0.2),
+      0 18px 40px -12px rgb(7 38 22 / 0.45);
+    border: 0;
+  }
+  .board__bolt {
+    position: absolute;
+    top: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff 0 20%, #9aa39b 45%, #5d675f 100%);
+    z-index: 1;
+  }
+  .board__bolt--tl {
+    left: 9px;
+  }
+  .board__bolt--tr {
+    right: 9px;
+  }
+  .board__head {
+    background: var(--green);
+    color: #fff;
+    padding: 1.35rem 1.4rem 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .board__eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal);
+  }
+  .board__title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 1.55rem;
+    line-height: 1;
+    margin: 0;
+  }
+  .board--overlay .board__title {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
+  }
+  .board__rows {
+    margin: 0;
+    padding: 0.4rem 1.4rem 1.1rem;
+    flex: 1;
+  }
+  .board__row {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.75rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px dashed var(--line);
+  }
+  .board__row:last-child {
+    border-bottom: 0;
+  }
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--concrete);
+    padding-top: 0.2rem;
+  }
+  dd {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+</style>

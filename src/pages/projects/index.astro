@@ -1,0 +1,167 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import { projects, sectorLabels, type Sector } from '../../data/projects';
+
+// Case studies first, then projects with photos, then the rest.
+const ordered = [...projects].sort(
+  (a, b) => Number(!!b.caseStudy) - Number(!!a.caseStudy) || Number(!!b.photo) - Number(!!a.photo),
+);
+const sectors = (Object.keys(sectorLabels) as Sector[]).map((s) => ({
+  id: s,
+  label: sectorLabels[s],
+  count: projects.filter((p) => p.sector === s).length,
+}));
+---
+
+<Base
+  title="Projects"
+  description="Courts, schools, hospitals, housing and commercial buildings built by Hebron Investments Ltd across Uganda and the region."
+>
+  <PageHero
+    label="Projects"
+    title="Our work"
+    lede={`A selection of ${projects.length} projects we have built or are building, for government, UN agencies, NGOs and private clients.`}
+  />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="filters" role="group" aria-label="Filter projects by sector">
+        <button type="button" data-filter="all" aria-pressed="true">All <span>{projects.length}</span></button>
+        {
+          sectors.map((s) => (
+            <button type="button" data-filter={s.id} aria-pressed="false">
+              {s.label} <span>{s.count}</span>
+            </button>
+          ))
+        }
+      </div>
+      <p class="visually-hidden" aria-live="polite" id="filter-status"></p>
+
+      <ul class="grid" id="project-grid" data-reveal-stagger>
+        {
+          ordered.map((p) => (
+            <li data-sector={p.sector}>
+              <ProjectCard project={p} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <CallToAction />
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const items = document.querySelectorAll<HTMLLIElement>('#project-grid > li');
+  const status = document.getElementById('filter-status');
+
+  buttons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const f = btn.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let shown = 0;
+      items.forEach((li) => {
+        const match = f === 'all' || li.dataset.sector === f;
+        li.hidden = !match;
+        li.classList.remove('is-entering');
+        li.classList.add('is-in'); // reveal-on-scroll must not keep filtered cards hidden
+        if (match) {
+          li.style.setProperty('--enter-delay', `${Math.min(shown, 8) * 50}ms`);
+          void li.offsetWidth; // restart the animation
+          li.classList.add('is-entering');
+          shown++;
+        }
+      });
+      // Keep the chosen chip in view in the sideways-scrolling filter row on phones.
+      const row = btn.parentElement!;
+      row.scrollTo({ left: btn.offsetLeft - (row.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' });
+      if (status) status.textContent = `Showing ${shown} projects`;
+    }),
+  );
+</script>
+
+<style>
+  .filters {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .filters button {
+    font: 500 0.95rem var(--font-body);
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 160ms var(--ease-out),
+      border-color 160ms var(--ease-out),
+      color 160ms var(--ease-out);
+  }
+  .filters button:hover {
+    border-color: var(--green);
+  }
+  .filters button span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--concrete);
+    margin-left: 0.2rem;
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .filters button[aria-pressed='true'] span {
+    color: rgb(255 255 255 / 0.75);
+  }
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.5rem 1.75rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    align-items: start;
+  }
+  .grid li[hidden] {
+    display: none;
+  }
+  .grid li.is-entering {
+    animation: card-in 500ms var(--ease-out) both;
+    animation-delay: var(--enter-delay, 0ms);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+  }
+  /* On phones, keep the filters on one line that scrolls sideways. */
+  @media (max-width: 760px) {
+    .filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding: 0.25rem var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+    .filters button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+</style>
